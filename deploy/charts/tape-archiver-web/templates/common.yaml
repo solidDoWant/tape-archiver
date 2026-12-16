@@ -472,12 +472,14 @@ resolution (deploy/charts/tape-archiver-control-worker/templates/common.yaml).
 {{/* PodMonitor (conditional)                                     */}}
 {{/* ============================================================ */}}
 {{/* The web UI always exposes /metrics on :9090. config.web.metrics.enabled
-   toggles whether a PodMonitor is emitted (requires prometheus-operator CRDs). */}}
+   toggles whether a PodMonitor is emitted (requires prometheus-operator CRDs).
+   The PodMonitor takes the Deployment's name (no "-main" suffix), so tooling that
+   pairs a scrape with its workload by name, such as a KEDA ScaledObject that
+   scales the Deployment to zero, finds it. */}}
 {{- $computedPodMonitors := dict -}}
 {{- $metricsEnabledTpl := printf "{{ .Values.config.web.metrics.enabled }}" -}}
 {{- $_ := set $computedPodMonitors $controllerName (dict
   "enabled" $metricsEnabledTpl
-  "suffix" $controllerName
   "selector" (dict
     "matchLabels" (dict
       "app.kubernetes.io/name" (printf "{{ include \"bjw-s.common.lib.chart.names.name\" $ }}")
