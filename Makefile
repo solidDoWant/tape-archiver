@@ -366,6 +366,13 @@ chart-lint: ## Fetch chart deps, lint, and render the control-worker chart shape
 		| grep -q 'RUN_PRESETS_FILE' && { echo "chart-lint: RUN_PRESETS_FILE set without presets"; exit 1; } || true
 	helm template $(WEB_CHART) $(WEB_CHART_LINT_ARGS) --set-json 'config.web.presets=[{"name":"x","config":{"encryption":{"identity":"AGE-SECRET-KEY-1X"}}}]' >/dev/null 2>&1 \
 		&& { echo "chart-lint: a preset carrying encryption.identity must fail the values schema"; exit 1; } || true
+	# The PodMonitor shares the Deployment's name, so tooling that pairs a scrape
+	# with its workload by name (e.g. a KEDA ScaledObject) can match them.
+	@out=$$(helm template $(WEB_CHART) $(WEB_CHART_LINT_ARGS) --set config.web.metrics.enabled=true) || exit 1; \
+	  pm=$$(echo "$$out" | awk '/^kind: PodMonitor/{f=1} f&&/^  name:/{print $$2; exit}'); \
+	  dep=$$(echo "$$out" | awk '/^kind: Deployment/{f=1} f&&/^  name:/{print $$2; exit}'); \
+	  { [ -n "$$pm" ] && [ "$$pm" = "$$dep" ]; } \
+	    || { echo "chart-lint: web PodMonitor name '$$pm' does not match Deployment name '$$dep'"; exit 1; }
 
 DATA_WORKER_UNIT := deploy/data-worker/tape-archiver-data-worker.service
 
