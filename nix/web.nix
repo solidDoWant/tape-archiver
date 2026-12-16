@@ -62,7 +62,7 @@ buildGoModule {
 
   # Refresh with `make update-dependencies` whenever the Go imports reachable
   # from cmd/web change. Independent of nix/worker.nix's vendorHash.
-  vendorHash = "sha256-+R05PQK/HV3CHCL/80AwU1cpbG9Sekr61EzOGHcBNRA=";
+  vendorHash = "sha256-dv6G6vXWfExcLCN5OpZqKdMyg7OINauokkcBv4keRMo=";
 
   # Replace the gitignored (or, in a from-scratch checkout, placeholder-only)
   # cmd/web/dist with the hermetically-built frontend before compiling, so

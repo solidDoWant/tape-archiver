@@ -38,7 +38,7 @@ buildNpmPackage {
   # Pinned npm dependency hash: refresh with `make update-dependencies` (or by
   # setting this to lib.fakeHash and reading the value nix reports on the
   # failed build) whenever web/package-lock.json changes.
-  npmDepsHash = "sha256-n3umdJHBljdhnrah8gIGfoLHK1JKRfW48uMLraQ7Zus=";
+  npmDepsHash = "sha256-aJIhqixUIpuMWx6UBDhq++p6CiZfzeG4uImKuU8NOKE=";
 
   # `npm run build` runs `tsc -b && vite build` (web/package.json).
   # web/vite.config.ts hardcodes build.outDir to ../cmd/web/dist (relative to
